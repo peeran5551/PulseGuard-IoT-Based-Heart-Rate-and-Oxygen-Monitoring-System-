@@ -64,7 +64,7 @@
 ## 3. System Architecture & Block Diagram
 
 <div align="center">
-  <img src="docs/images/system_block_diagram.png" alt="PulseGuard System Block Diagram" width="820">
+  <"C:\Users\Peeran\Downloads\blockdiagram">
 </div>
 
 ### Architecture Breakdown
