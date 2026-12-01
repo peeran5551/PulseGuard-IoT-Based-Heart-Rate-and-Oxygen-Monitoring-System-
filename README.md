@@ -62,7 +62,7 @@
 ## 3. System Architecture & Block Diagram
 
 <div align="center">
-  <img src=""C:\VECTOR_INDIA_CLASS\MAJORPROJECT\blockdiagram.jpeg"" alt="PulseGuard System Block Diagram" width="820">
+  <img width="1264" height="900" alt="blockdiagram" src="blockdiagram.jpeg" />
 </div>
 
 ### Architecture Breakdown
@@ -174,7 +174,7 @@ On startup, `load_settings()` reads and validates these 5 bytes. If the EEPROM i
 ## 6. Project Workflow
 
 <div align="center">
-  <img src="flowchart.jpeg" alt="PulseGuard Monitoring Workflow Flowchart" width="760">
+  <img width="900" alt="flow chart" src="flow%20chart.jpeg" />
 </div>
 
 ### 6.1 Step-by-Step Execution Flow
@@ -264,7 +264,7 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ### 9.1 Step-by-Step Hardware Execution Output
 
 <div align="center">
-  <img src="stepwise_output.jpeg" alt="Step-by-step LCD execution states from boot to abnormal alert and cloud upload" width="820">
+  <img width="900" alt="Step-by-step LCD execution output" src="Code_Generated_Image.jpeg.png" />
 </div>
 
 **Observed Step-by-Step Stages (shown above):**
@@ -279,7 +279,7 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ### 9.2 ThingSpeak Cloud Visualization
 
 <div align="center">
-  <img src="thingspeak_graph.jpeg" alt="ThingSpeak Field 1 Heart Rate and Field 2 SpO2 Charts" width="620">
+  <img width="650" alt="ThingSpeak Field 1 Heart Rate and Field 2 SpO2 Charts" src="WhatsApp%20Image%202026-12-01%20at%2014.11.13.jpeg" />
 </div>
 
 * **Field 1 Chart (`Heart Rate`):** Plots continuous $\text{BPM}$ readings transmitted from the LPC2148 node over time.
@@ -325,30 +325,30 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ```text
 MAJORPROJECT/
 ├── README.md
-├── .gitignore                # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
-├── blockdiagram.jpg          # System architecture block diagram
-├── flowchart.jpg             # Monitoring workflow flowchart
-├── stepwise_output.jpg       # Combined step-by-step LCD output collage
-├── thingspeak_graph.jpg      # ThingSpeak Field 1 & Field 2 chart screenshot
+├── .gitignore                                       # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
+├── blockdiagram.jpeg                                # System architecture block diagram
+├── flow chart.jpeg                                  # Monitoring workflow flowchart
+├── Code_Generated_Image.jpeg.png                    # Combined step-by-step LCD output collage
+├── WhatsApp Image 2026-12-01 at 14.11.13.jpeg       # ThingSpeak Field 1 & Field 2 chart screenshot
 └── MAJORPROJECT/
-    ├── MajorProject.uvproj   # Keil µVision project file
-    ├── MajorProject.sct      # Linker scatter file
-    ├── Startup.s             # ARM7 startup & PLL clock configuration
-    ├── main_pg.c             # Boot sequence, super-loop, upload scheduler
-    ├── MAX.c                 # MAX30102 driver, HR / SpO2 calculation, buzzer alert
-    ├── menu_pg.c             # EINT0 keypad configuration menu & display()
-    ├── esp01.c               # ESP-01 AT-command driver & ThingSpeak HTTP upload
-    ├── uart0.c               # UART0 initialization & RX interrupt buffer
-    ├── i2c.c                 # I2C0 master driver
-    ├── spi.c                 # SPI0 master driver
-    ├── spi_eeprom.c          # 25LC512 EEPROM byte read/write driver
-    ├── lcd.c                 # 16x2 HD44780 8-bit LCD driver
-    ├── kpm.c                 # 4x4 matrix keypad scanner & ReadNum()
-    ├── Timer1.c              # 1-second hardware timer tick
-    ├── interrupt_pg.c        # EINT0 interrupt setup & ISR
-    ├── delay.c               # Blocking millisecond/microsecond delays
-    ├── project_pg.h          # Shared globals, structs & function prototypes
-    └── all_defines.h         # Pin definitions, EEPROM addresses & default limits
+    ├── MajorProject.uvproj                          # Keil µVision project file
+    ├── MajorProject.sct                             # Linker scatter file
+    ├── Startup.s                                    # ARM7 startup & PLL clock configuration
+    ├── main_pg.c                                    # Boot sequence, super-loop, upload scheduler
+    ├── MAX.c                                        # MAX30102 driver, HR / SpO2 calculation, buzzer alert
+    ├── menu_pg.c                                    # EINT0 keypad configuration menu & display()
+    ├── esp01.c                                      # ESP-01 AT-command driver & ThingSpeak HTTP upload
+    ├── uart0.c                                      # UART0 initialization & RX interrupt buffer
+    ├── i2c.c                                        # I2C0 master driver
+    ├── spi.c                                        # SPI0 master driver
+    ├── spi_eeprom.c                                 # 25LC512 EEPROM byte read/write driver
+    ├── lcd.c                                        # 16x2 HD44780 8-bit LCD driver
+    ├── kpm.c                                        # 4x4 matrix keypad scanner & ReadNum()
+    ├── Timer1.c                                     # 1-second hardware timer tick
+    ├── interrupt_pg.c                               # EINT0 interrupt setup & ISR
+    ├── delay.c                                      # Blocking millisecond/microsecond delays
+    ├── project_pg.h                                 # Shared globals, structs & function prototypes
+    └── all_defines.h                                # Pin definitions, EEPROM addresses & default limits
 ```
 
 ---
