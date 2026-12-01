@@ -69,36 +69,31 @@ The system is a **single-node IoT health monitor** that:
 ```text
 PulseGuard/
 │
-├── README.md                                       # Complete project documentation
-├── .gitignore                                      # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
-├── docs/
-│   └── images/
-│       ├── blockdiagram.jpeg                       # System architecture block diagram
-│       ├── flowchart.jpeg                          # Monitoring workflow flowchart
-│       ├── stepwise_output.png                     # Combined step-by-step LCD execution output
-│       └── thingspeak_graph.jpeg                   # ThingSpeak Field 1 & Field 2 dashboard charts
+├── README.md                       # Complete project documentation
+├── .gitignore                      # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
 │
 └── firmware/
-    ├── main_pg.c                                   # Boot sequence, super-loop scheduler, upload timing
-    ├── MAX.c                                       # MAX30102 driver, 5 s FIFO acquisition, HR/SpO2 DSP, buzzer alert
-    ├── menu_pg.c                                   # EINT0-triggered keypad settings menu & display()
-    ├── esp01.c                                     # ESP-01 AT-command driver, Wi-Fi join, ThingSpeak HTTP GET
-    ├── uart0.c                                     # UART0 init, RX interrupt buffer, UART0_RxContains()
-    ├── i2c.c                                       # I2C0 master driver with status checks and timeouts
-    ├── spi.c                                       # SPI0 master driver
-    ├── spi_eeprom.c                                # 25LC512 byte read/write with WIP polling
-    ├── lcd.c                                       # 16×2 HD44780 8-bit LCD driver
-    ├── kpm.c                                       # 4×4 matrix keypad scan, debounce, ReadNum()
-    ├── Timer1.c                                    # 1-second hardware timer tick (elapsed_seconds)
-    ├── interrupt_pg.c                              # EINT0 external interrupt setup & ISR (menu_request)
-    ├── delay.c                                     # Blocking millisecond/microsecond delays
-    ├── project_pg.h                                # Shared types, state variables, function prototypes
-    ├── all_defines.h                               # Centralized pin map, EEPROM addresses, default limits
-    ├── Startup.s                                   # ARM7 startup, vector table, PLL clock setup
-    └── MajorProject.uvproj / .sct                  # Keil µVision project & scatter-load files
+    ├── main_pg.c                   # Boot sequence, super-loop scheduler, upload timing
+    ├── MAX.c                       # MAX30102 driver, 5 s FIFO acquisition, HR/SpO2 DSP, buzzer alert
+    ├── menu_pg.c                   # EINT0-triggered keypad settings menu & display()
+    ├── esp01.c                     # ESP-01 AT-command driver, Wi-Fi join, ThingSpeak HTTP GET
+    ├── uart0.c                     # UART0 init, RX interrupt buffer, UART0_RxContains()
+    ├── i2c.c                       # I2C0 master driver with status checks and timeouts
+    ├── spi.c                       # SPI0 master driver
+    ├── spi_eeprom.c                # 25LC512 byte read/write with WIP polling
+    ├── lcd.c                       # 16×2 HD44780 8-bit LCD driver
+    ├── kpm.c                       # 4×4 matrix keypad scan, debounce, ReadNum()
+    ├── Timer1.c                    # 1-second hardware timer tick (elapsed_seconds)
+    ├── interrupt_pg.c              # EINT0 external interrupt setup & ISR (menu_request)
+    ├── delay.c                     # Blocking millisecond/microsecond delays
+    ├── project_pg.h                # Shared types, state variables, function prototypes
+    ├── all_defines.h               # Centralized pin map, EEPROM addresses, default limits
+    ├── Startup.s                   # ARM7 startup, vector table, PLL clock setup
+    └── MajorProject.uvproj / .sct  # Keil µVision project & scatter-load files
 ```
 
 ### Key Files at a Glance
+
 | File | Why it matters |
 |---|---|
 | `main_pg.c` | The main coordinator — initializes peripherals, loads EEPROM settings, connects Wi-Fi, runs the monitoring loop, and triggers scheduled uploads. |
@@ -113,9 +108,7 @@ PulseGuard/
 
 ## 🧩 System Architecture (Block Diagram)
 
-![System Architecture Block Diagram](docs/images/blockdiagram.jpeg)
-
-The system architecture diagram is included at [docs/images/blockdiagram.jpeg](docs/images/blockdiagram.jpeg).
+> **["C:\VECTOR_INDIA_CLASS\MAJORPROJECT\blockdiagram.jpeg"]**
 
 **Signal flow:**
 - **Inputs** → **MAX30102** optical pulse-oximeter sensor ($\text{I}^2\text{C}0$), **Push-Switch** (`EINT0` menu trigger), **4×4 Matrix Keypad** (`GPIO` limit entry), and stored threshold parameters from the **25LC512 SPI EEPROM** (`SPI0`).
@@ -128,9 +121,7 @@ The system architecture diagram is included at [docs/images/blockdiagram.jpeg](d
 
 End-to-end process flow of system initialization, EEPROM threshold loading, continuous finger/vital monitoring, abnormal alerting, and ThingSpeak cloud reporting:
 
-![PulseGuard Monitoring Workflow Flowchart](docs/images/flowchart.jpeg)
-
-The monitoring workflow flowchart is included at [docs/images/flowchart.jpeg](docs/images/flowchart.jpeg).
+> **[PASTE / DRAG-AND-DROP YOUR `flow chart.jpeg` IMAGE HERE IN GITHUB EDIT MODE]**
 
 **Data movement summary:**
 1. **Boot & Init** → `Startup.s` locks PLL to $60\text{ MHz}$; `main_pg.c` initializes $\text{I}^2\text{C}0$, SPI0, LCD, Keypad, UART0, EINT0, Timer1, and the MAX30102 sensor.
@@ -283,17 +274,13 @@ Sourced from `all_defines.h`:
 
 The composite below shows the actual LCD output stages captured on the LPC2148 development board from power-on boot through Wi-Fi setup, finger detection, abnormal threshold alerting, and ThingSpeak cloud upload confirmation:
 
-![Step-by-step hardware execution output](docs/images/stepwise_output.png)
-
-The step-by-step LCD output composite is included at [docs/images/stepwise_output.png](docs/images/stepwise_output.png).
+> **[PASTE / DRAG-AND-DROP YOUR `Code_Generated_Image.jpeg.png` IMAGE HERE IN GITHUB EDIT MODE]**
 
 ### 2. ThingSpeak Cloud Dashboard Charts
 
 Live telemetry logged to ThingSpeak (`Field 1 = Heart Rate`, `Field 2 = SpO2`) viewed remotely on mobile:
 
-![ThingSpeak Dashboard Charts](docs/images/thingspeak_graph.jpeg)
-
-The ThingSpeak dashboard charts screenshot is included at [docs/images/thingspeak_graph.jpeg](docs/images/thingspeak_graph.jpeg).
+> **[PASTE / DRAG-AND-DROP YOUR `WhatsApp Image 2026-12-01 at 14.11.13.jpeg` IMAGE HERE IN GITHUB EDIT MODE]**
 
 ### 🗺️ Visual Validation Reference
 
