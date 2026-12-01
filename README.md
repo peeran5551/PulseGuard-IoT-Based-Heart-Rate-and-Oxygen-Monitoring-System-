@@ -108,7 +108,7 @@ PulseGuard/
 
 ## 🧩 System Architecture (Block Diagram)
 
-> **["C:\VECTOR_INDIA_CLASS\MAJORPROJECT\blockdiagram.jpeg"]**
+> C:\VECTOR_INDIA_CLASS\MAJORPROJECT\blockdiagram.jpeg
 
 **Signal flow:**
 - **Inputs** → **MAX30102** optical pulse-oximeter sensor ($\text{I}^2\text{C}0$), **Push-Switch** (`EINT0` menu trigger), **4×4 Matrix Keypad** (`GPIO` limit entry), and stored threshold parameters from the **25LC512 SPI EEPROM** (`SPI0`).
