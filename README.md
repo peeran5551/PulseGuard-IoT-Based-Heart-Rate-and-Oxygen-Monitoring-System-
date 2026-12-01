@@ -1,6 +1,6 @@
 # ❤️ PulseGuard: IoT-Based Heart Rate and Oxygen ($\text{SpO}_2$) Monitoring System
 
-An embedded systems project built on the **NXP LPC2148 (ARM7TDMI-S)** microcontroller that continuously measures a person's **heart rate (BPM)** and **blood-oxygen saturation ($\text{SpO}_2$)** using a **MAX30102** optical pulse-oximeter sensor, displays live vitals on a **16×2 character LCD**, sounds a local **piezo buzzer alert** when readings cross safe thresholds, and transmits telemetry to the **ThingSpeak cloud** over Wi-Fi via an **ESP-01 (ESP8266)** module — with user-configurable safe limits stored persistently in an external **25LC512 SPI EEPROM** and adjustable on site through an interrupt-driven **4×4 matrix keypad menu**.
+An embedded systems project built on the **NXP LPC2148 (ARM7TDMI-S)** microcontroller that continuously measures a person's **heart rate (BPM)** and **blood-oxygen saturation (**$\text{SpO}_2$**)** using a **MAX30102** optical pulse-oximeter sensor, displays live vitals on a **16×2 character LCD**, sounds a local **piezo buzzer alert** when readings cross safe thresholds, and transmits telemetry to the **ThingSpeak cloud** over Wi-Fi via an **ESP-01 (ESP8266)** module — with user-configurable safe limits stored persistently in an external **25LC512 SPI EEPROM** and adjustable on site through an interrupt-driven **4×4 matrix keypad menu**.
 
 ---
 
@@ -27,22 +27,26 @@ An embedded systems project built on the **NXP LPC2148 (ARM7TDMI-S)** microcontr
 ## 🎯 Project Overview / Purpose
 
 ### Objective
+
 Continuous vital-sign monitoring is essential for early detection of abnormal heart rates or low blood-oxygen levels. This project implements a **standalone, low-cost IoT health-monitoring prototype** on an ARM7 microcontroller that acquires Red and Infrared (IR) photoplethysmography signals, computes heart rate and $\text{SpO}_2$ locally, alerts the user immediately upon threshold violations, and logs time-stamped readings to a cloud dashboard for remote supervision.
 
 ### Problem Addressed
-- Standalone pulse oximeters display readings locally but provide no remote visibility for caregivers or family members.
-- Hardcoded alarm thresholds cannot adapt to different individuals without reprogramming the microcontroller.
-- Volatile RAM settings are lost whenever the hardware loses power.
+
+* Standalone pulse oximeters display readings locally but provide no remote visibility for caregivers or family members.
+* Hardcoded alarm thresholds cannot adapt to different individuals without reprogramming the microcontroller.
+* Volatile RAM settings are lost whenever the hardware loses power.
 
 ### Scope
+
 The system is a **single-node IoT prototype** that:
-- Collects a **5-second sample window ($500\text{ samples}$ at $100\text{ Hz}$)** of Red and IR light intensities from a **MAX30102** sensor over $\text{I}^2\text{C}0$.
-- Verifies finger presence ($\text{mean IR} > 10000$) before running valley detection for **Heart Rate (BPM)** and the Red/IR ratio-of-ratios calculation for **$\text{SpO}_2$ ($\%$)**.
-- Displays real-time vitals (`HR:xx SpO2:yy%`) and health status (`Normal` / `ABNORMAL`) on a **16×2 HD44780 LCD** (8-bit parallel mode).
-- Activates a **GPIO-driven buzzer** (`P0.20`) whenever $\text{HR} < \text{HR}_{\min}$, $\text{HR} > \text{HR}_{\max}$, or $\text{SpO}_2 < \text{SpO}_{2,\min}$.
-- Stores safe thresholds and upload intervals in a **25LC512 SPI EEPROM** with startup validation and automatic default recovery (`50–120 BPM`, `92% SpO2`, `20 s` upload interval).
-- Uses a **1-second Timer1 hardware interrupt** (`elapsed_seconds`) to schedule non-blocking HTTP GET uploads to **ThingSpeak** via an **ESP-01 Wi-Fi module** on UART0.
-- Provides a hardware-interrupt (**EINT0**) **4×4 keypad menu** to edit thresholds and upload intervals at runtime.
+
+* Collects a **5-second sample window (**$500\text{ samples}$ **at** $100\text{ Hz}$**)** of Red and IR light intensities from a **MAX30102** sensor over $\text{I}^2\text{C}0$.
+* Verifies finger presence ($\text{mean IR} > 10000$) before running valley detection for **Heart Rate (BPM)** and the Red/IR ratio-of-ratios calculation for $\text{SpO}_2$ **(**$\%$**)**.
+* Displays real-time vitals (`HR:xx SpO2:yy%`) and health status (`Normal` / `ABNORMAL`) on a **16×2 HD44780 LCD** (8-bit parallel mode).
+* Activates a **GPIO-driven buzzer** (`P0.20`) whenever $\text{HR} < \text{HR}_{\min}$, $\text{HR} > \text{HR}_{\max}$, or $\text{SpO}_2 < \text{SpO}_{2,\min}$.
+* Stores safe thresholds and upload intervals in a **25LC512 SPI EEPROM** with startup validation and automatic default recovery (`50–120 BPM`, `92% SpO2`, `20 s` upload interval).
+* Uses a **1-second Timer1 hardware interrupt** (`elapsed_seconds`) to schedule non-blocking HTTP GET uploads to **ThingSpeak** via an **ESP-01 Wi-Fi module** on UART0.
+* Provides a hardware-interrupt (**EINT0**) **4×4 keypad menu** to edit thresholds and upload intervals at runtime.
 
 **Out of scope (by design, for this educational prototype):** clinical medical certification, multi-patient wireless mesh networking, battery charging circuitry, and native mobile push notifications.
 
@@ -51,9 +55,9 @@ The system is a **single-node IoT prototype** that:
 ## ✨ Features and Functionality
 
 | Feature | Description |
-|---|---|
-| **Vital Signs Acquisition ($\text{I}^2\text{C}0$)** | Reads 18-bit Red and IR FIFO samples at $100\text{ Hz}$ from a MAX30102 pulse oximeter, with automatic `"Place Finger"` detection. |
-| **DSP Heart Rate & $\text{SpO}_2$ Calculation** | Computes DC baseline and adaptive valley thresholds on the IR signal for BPM, and applies $\text{SpO}_2 = 104 - 17R$ using the AC/DC ratio-of-ratios. |
+| :--- | :--- |
+| **Vital Signs Acquisition (**$\text{I}^2\text{C}0$**)** | Reads 18-bit Red and IR FIFO samples at $100\text{ Hz}$ from a MAX30102 pulse oximeter, with automatic `"Place Finger"` detection. |
+| **DSP Heart Rate &** $\text{SpO}_2$ **Calculation** | Computes DC baseline and adaptive valley thresholds on the IR signal for BPM, and applies $\text{SpO}_2 = 104 - 17R$ using the AC/DC ratio-of-ratios. |
 | **16×2 Character LCD Feedback** | Shows boot status, saved EEPROM thresholds, Wi-Fi connection progress, live vitals (`HR:xx SpO2:yy%`), alert status, and interactive menus. |
 | **Immediate Audible Buzzer Alert** | Drives an active-high piezo buzzer on `P0.20` whenever heart rate or $\text{SpO}_2$ leaves the configured safe band (`ABNORMAL`). |
 | **Non-Volatile EEPROM Storage (SPI0)** | Saves $\text{HR}_{\min}$, $\text{HR}_{\max}$, $\text{SpO}_{2,\min}$, and the 16-bit upload interval in a 25LC512 64 KB EEPROM with Write-In-Progress (WIP) polling. |
@@ -94,7 +98,7 @@ MAJORPROJECT/
 ### Key Files at a Glance
 
 | File | Responsibility |
-|---|---|
+| :--- | :--- |
 | `main_pg.c` | Initializes all peripherals, loads EEPROM settings, connects Wi-Fi, and coordinates the continuous monitoring and upload super-loop. |
 | `MAX.c` | Configures the MAX30102 sensor, captures 500 Red/IR samples, calculates Heart Rate and $\text{SpO}_2$, and controls the `ABNORMAL` buzzer alert. |
 | `menu_pg.c` | Implements the interactive 4×4 keypad menu to view and update $\text{HR}_{\min}$, $\text{HR}_{\max}$, $\text{SpO}_{2,\min}$, and upload interval in EEPROM. |
@@ -107,12 +111,13 @@ MAJORPROJECT/
 
 ## 🧩 System Architecture (Block Diagram)
 
-<img width="1264" height="900" alt="block_diagram (1)" src="https://github.com/user-attachments/assets/1f7be231-69e1-4a3b-8011-83cb6e548a08" />
+> **[PASTE YOUR BLOCK DIAGRAM IMAGE HERE IN GITHUB EDIT MODE — select this line and press Ctrl+V]**
 
 **Signal & Data Flow:**
-- **Inputs** → **MAX30102** optical sensor ($\text{I}^2\text{C}0$, Red + IR PPG samples), **Push-Switch** (external interrupt **EINT0** on `P0.16`), **4×4 Matrix Keypad** (GPIO `P1.16–P1.23`), and saved configuration parameters from the **25LC512 SPI EEPROM** (`SPI0`).
-- **Processing (`LPC2148 ARM7TDMI-S`)** → Runs at $\text{CCLK} = 60\text{ MHz}$ ($\text{PCLK} = 15\text{ MHz}$); manages FIFO data acquisition, finger detection, heart-rate valley detection, $\text{SpO}_2$ ratio-of-ratios math, threshold comparisons, menu handling, and AT-command formatting.
-- **Outputs** → **16×2 LCD** (8-bit GPIO bus for live vitals, status, and menus), **Piezo Buzzer** (`P0.20` audible alarm when limits are exceeded), and **ESP-01 Wi-Fi Module** (`UART0` at $9600\text{ baud}$ pushing data over HTTP to **ThingSpeak Cloud** for laptop/mobile viewing).
+
+* **Inputs** → **MAX30102** optical sensor ($\text{I}^2\text{C}0$, Red + IR PPG samples), **Push-Switch** (external interrupt **EINT0** on `P0.16`), **4×4 Matrix Keypad** (GPIO `P1.16–P1.23`), and saved configuration parameters from the **25LC512 SPI EEPROM** (`SPI0`).
+* **Processing (`LPC2148 ARM7TDMI-S`)** → Runs at $\text{CCLK} = 60\text{ MHz}$ ($\text{PCLK} = 15\text{ MHz}$); manages FIFO data acquisition, finger detection, heart-rate valley detection, $\text{SpO}_2$ ratio-of-ratios math, threshold comparisons, menu handling, and AT-command formatting.
+* **Outputs** → **16×2 LCD** (8-bit GPIO bus for live vitals, status, and menus), **Piezo Buzzer** (`P0.20` audible alarm when limits are exceeded), and **ESP-01 Wi-Fi Module** (`UART0` at $9600\text{ baud}$ pushing data over HTTP to **ThingSpeak Cloud** for laptop/mobile viewing).
 
 ---
 
@@ -123,10 +128,11 @@ End-to-end execution flow from power-up initialization and EEPROM configuration 
 > **[PASTE YOUR FLOW CHART IMAGE HERE IN GITHUB EDIT MODE — select this line and press Ctrl+V]**
 
 **Execution Summary:**
+
 1. **Boot & Peripheral Init:** `Startup.s` locks the PLL ($\text{CCLK} = 60\text{ MHz}$, $\text{PCLK} = 15\text{ MHz}$); firmware initializes $\text{I}^2\text{C}0$, SPI0, 16×2 LCD, 4×4 keypad, UART0 (RX IRQ), EINT0, Timer1, and the MAX30102 sensor.
 2. **EEPROM Settings & Wi-Fi Join:** `load_settings()` reads and validates stored thresholds from the 25LC512 EEPROM (`H:50-120 S:92 / Upload:20s`), then `esp01_connectAP()` connects the ESP-01 to the configured Wi-Fi network (`WiFi Ready`).
 3. **Menu Interrupt Check:** At the start of each cycle, if `menu_request` was triggered via EINT0, `settings_menu()` lets the user update limits via the keypad and writes them back to EEPROM.
-4. **Measurement & Alerting:** Checks finger presence ($\text{mean IR} > 10000$), collects 500 Red/IR samples over ~5 s, computes BPM and $\text{SpO}_2\%$, updates the LCD, and sounds the buzzer if any threshold is crossed (`ABNORMAL`).
+4. **Measurement & Alerting:** Checks finger presence ($\text{mean IR} > 10000$), collects 500 Red/IR samples over \~5 s, computes BPM and $\text{SpO}_2\%$, updates the LCD, and sounds the buzzer if any threshold is crossed (`ABNORMAL`).
 5. **Cloud Upload:** When `elapsed_seconds >= next_upload`, `esp01_sendToThingspeak()` transmits `field1` (HR) and `field2` ($\text{SpO}_2$) over HTTP GET and schedules the next upload deadline.
 
 ---
@@ -134,7 +140,7 @@ End-to-end execution flow from power-up initialization and EEPROM configuration 
 ## 🔧 Hardware Details
 
 | Component | Quantity | Role in the System | Notes |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | **LPC2148 (ARM7TDMI-S) Development Board** | 1 | Core microcontroller — executes all firmware & DSP logic | Vector India ARM7 board; $F_{\text{OSC}} = 12\text{ MHz}$, $\text{CCLK} = 60\text{ MHz}$, $\text{PCLK} = 15\text{ MHz}$ |
 | **MAX30102 Pulse Oximeter Sensor** | 1 | Captures Red and IR photoplethysmography waveforms | $\text{I}^2\text{C}0$ interface at $100\text{ kHz}$, 7-bit address `0x57` |
 | **16×2 Character LCD (JHD 162A / HD44780)** | 1 | Displays live BPM, $\text{SpO}_2\%$, status, and configuration menus | 8-bit parallel interface (`P0.8–P0.15`, `P0.18`, `P0.22`, `P0.23`) |
@@ -143,7 +149,7 @@ End-to-end execution flow from power-up initialization and EEPROM configuration 
 | **25LC512 (AT25LC512) SPI EEPROM** | 1 | Non-volatile storage ($64\text{ KB}$) for thresholds & upload interval | SPI0 master mode, chip select on `P0.7` |
 | **ESP-01 (ESP8266) Wi-Fi Module** | 1 | Connects to $2.4\text{ GHz}$ Wi-Fi and sends HTTP GET updates | UART0 at $9600\text{ baud}$; requires dedicated $3.3\text{ V}$ supply |
 | **Piezo Buzzer** | 1 | Local audible alert when HR or $\text{SpO}_2$ is abnormal | Driven active-high via `P0.20` |
-| **DB-9 / USB-UART Cable & $5\text{ V}$ Supply** | 1 + 1 | ISP firmware flashing via Flash Magic and regulated board power | Shared on UART0; disconnect ESP-01 TX/RX if ISP sync is blocked |
+| **DB-9 / USB-UART Cable &** $5\text{ V}$ **Supply** | 1 + 1 | ISP firmware flashing via Flash Magic and regulated board power | Shared on UART0; disconnect ESP-01 TX/RX if ISP sync is blocked |
 
 ---
 
@@ -152,7 +158,7 @@ End-to-end execution flow from power-up initialization and EEPROM configuration 
 Sourced from `all_defines.h`:
 
 | Peripheral | Function | LPC2148 Pin(s) | Notes |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | **ESP-01 Wi-Fi Module** | UART0 TXD0 / RXD0 | `P0.0` / `P0.1` | Cross-wired (TX $\leftrightarrow$ RX), $9600\text{-8-N-1}$ |
 | **MAX30102 Sensor** | $\text{I}^2\text{C}0$ SCL0 / SDA0 | `P0.2` / `P0.3` | $100\text{ kHz}$ standard mode (`I2SCLL = I2SCLH = 75`) |
 | **25LC512 SPI EEPROM** | SPI0 SCK0 / MISO0 / MOSI0 | `P0.4` / `P0.5` / `P0.6` | Master mode, $\approx 1.07\text{ MHz}$ |
@@ -170,22 +176,26 @@ Sourced from `all_defines.h`:
 ## 🛠️ Software Setup & Build Instructions
 
 ### Tools Required
-- **MCU:** NXP LPC2148 (ARM7TDMI-S)
-- **IDE / Compiler:** Keil µVision (ARM MDK) — project files (`MajorProject.uvproj`, `MajorProject.sct`) are included
-- **Flash Utility:** Flash Magic (via UART0 / DB-9 serial converter)
-- **Language:** Embedded C
-- **Cloud & Network:** Free [ThingSpeak](https://thingspeak.com) account and a $2.4\text{ GHz}$ Wi-Fi access point
+
+* **MCU:** NXP LPC2148 (ARM7TDMI-S)
+* **IDE / Compiler:** Keil µVision (ARM MDK) — project files (`MajorProject.uvproj`, `MajorProject.sct`) are included
+* **Flash Utility:** Flash Magic (via UART0 / DB-9 serial converter)
+* **Language:** Embedded C
+* **Cloud & Network:** Free [ThingSpeak](https://thingspeak.com) account and a $2.4\text{ GHz}$ Wi-Fi access point
 
 ### Setup & Flashing Steps
+
 1. Clone or download this repository.
 2. Create a new channel on **ThingSpeak** with **Field 1** = `Heart Rate` and **Field 2** = `SpO2`, then copy your **Write API Key**.
 3. Open `MAJORPROJECT/esp01.c` and replace the credentials at the top of the file:
+
    ```c
    #define WIFI_SSID             "YOUR_WIFI_SSID"
    #define WIFI_PASSWORD         "YOUR_WIFI_PASSWORD"
    #define THINGSPEAK_WRITE_KEY  "YOUR_THINGSPEAK_WRITE_API_KEY"
    ```
-4. Ensure your **ESP-01** module is configured for **$9600\text{ baud}$** (`AT+UART_DEF=9600,8,1,0,0`) and powered by a stable $3.3\text{ V}$ regulator with `CH_PD` tied HIGH.
+
+4. Ensure your **ESP-01** module is configured for $9600\text{ baud}$ (`AT+UART_DEF=9600,8,1,0,0`) and powered by a stable $3.3\text{ V}$ regulator with `CH_PD` tied HIGH.
 5. Open `MAJORPROJECT/MajorProject.uvproj` in **Keil µVision**, verify *Target Options → Xtal* is **`12.0 MHz`**, and run **Project → Rebuild all target files** to generate `MajorProject.hex`.
 6. Put the LPC2148 board into **ISP mode**, select `LPC2148` and `12 MHz` in **Flash Magic**, and flash `MajorProject.hex`.
 7. Switch the board back to **Run mode** and press **Reset**.
@@ -193,7 +203,7 @@ Sourced from `all_defines.h`:
 ### EEPROM Memory Map & Factory Defaults (`25LC512`)
 
 | Address | Parameter | Default | Valid Range |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | `0x0000` | Heart Rate Minimum ($\text{HR}_{\min}$) | `50` BPM | $30 - 200\text{ BPM}$ |
 | `0x0001` | Heart Rate Maximum ($\text{HR}_{\max}$) | `120` BPM | $> \text{HR}_{\min}$ and $\le 220\text{ BPM}$ |
 | `0x0002` | $\text{SpO}_2$ Minimum ($\text{SpO}_{2,\min}$) | `92` % | $70 - 100\%$ |
@@ -205,32 +215,33 @@ Sourced from `all_defines.h`:
 
 1. Press the **Settings Switch** (`P0.16`, **EINT0**) at any time during monitoring. The ISR sets `menu_request`, and the menu opens as soon as the current 5-second measurement window completes.
 2. Select an option on the 4×4 keypad (`1.HR  2.SpO2 / 3.Time  D.Exit`):
-   - **`1`** → **HR Limits:** Enter `HR Min` ($30\text{–}200$) and `HR Max` ($> \text{HR Min}$ up to $220$). Saved to EEPROM `0x0000–0x0001`.
-   - **`2`** → **$\text{SpO}_2$ Limit:** Enter `SpO2 Min` ($70\text{–}100\%$). Saved to EEPROM `0x0002`.
-   - **`3`** → **Upload Time:** Enter `Upload sec` ($15\text{–}3600\text{ s}$). Saved to EEPROM `0x0003–0x0004`.
-   - **`D`** → **Exit:** Displays the active saved thresholds on the LCD (`H:50-120 S:92 / Upload:20s`), resets the upload timer, and resumes monitoring.
+   * **`1`** → **HR Limits:** Enter `HR Min` ($30\text{–}200$) and `HR Max` ($> \text{HR Min}$ up to $220$). Saved to EEPROM `0x0000–0x0001`.
+   * **`2`** → $\text{SpO}_2$ **Limit:** Enter `SpO2 Min` ($70\text{–}100\%$). Saved to EEPROM `0x0002`.
+   * **`3`** → **Upload Time:** Enter `Upload sec` ($15\text{–}3600\text{ s}$). Saved to EEPROM `0x0003–0x0004`.
+   * **`D`** → **Exit:** Displays the active saved thresholds on the LCD (`H:50-120 S:92 / Upload:20s`), resets the upload timer, and resumes monitoring.
 3. **Data Entry Controls:**
-   - Keys **`0`–`9`** enter digits (echoed on LCD line 2).
-   - Key **`*`** acts as backspace.
-   - Key **`=`** confirms the entered number (out-of-range inputs show `Invalid Value` and prompt again).
+   * Keys **`0`–`9`** enter digits (echoed on LCD line 2).
+   * Key **`*`** acts as backspace.
+   * Key **`=`** confirms the entered number (out-of-range inputs show `Invalid Value` and prompt again).
 
 ---
 
 ## 🧪 Testing Instructions
 
 ### Test Setup
+
 1. Flash the compiled firmware onto the LPC2148 board and verify the 16×2 LCD displays `PulseGuard / Starting...`.
 2. Confirm the saved limits appear (`H:50-120 S:92 / Upload:20s`), followed by `ESP AT Test` $\rightarrow$ `Connecting WiFi` $\rightarrow$ `WiFi Ready`.
 3. Open your ThingSpeak channel dashboard in a browser to monitor incoming data points.
 
 ### Test Case Matrix
 
-| # | Test Case | Steps | Expected Result |
-|---|---|---|---|
+| \# | Test Case | Steps | Expected Result |
+| :--- | :--- | :--- | :--- |
 | 1 | Boot & EEPROM load | Power on the board | LCD shows `PulseGuard / Starting...` followed by saved limits from 25LC512 EEPROM |
 | 2 | Wi-Fi initialization | Observe boot network sequence | LCD progresses `ESP AT Test` $\rightarrow$ `Connecting WiFi` $\rightarrow$ `WiFi Ready` |
 | 3 | No-finger standby | Leave the MAX30102 uncovered | LCD displays `Place Finger`; buzzer remains OFF; no upload occurs |
-| 4 | Normal reading | Rest fingertip gently on MAX30102 for ~5 s | LCD displays `HR:xx SpO2:yy%` and `Normal`; buzzer remains OFF |
+| 4 | Normal reading | Rest fingertip gently on MAX30102 for \~5 s | LCD displays `HR:xx SpO2:yy%` and `Normal`; buzzer remains OFF |
 | 5 | Abnormal HR / $\text{SpO}_2$ alert | Trigger a reading outside saved limits (or lower limits via menu) | LCD line 2 displays `ABNORMAL` and the piezo buzzer sounds immediately |
 | 6 | Cloud telemetry upload | Maintain a valid reading until upload timer expires | LCD displays `Cloud Uploading` $\rightarrow$ `DATA SENT` / `Upload OK`; points plot on ThingSpeak Field 1 & Field 2 |
 | 7 | Runtime limit update | Press EINT0 switch $\rightarrow$ `1` $\rightarrow$ enter new HR limits $\rightarrow$ `D` | New limits display on LCD, take effect immediately, and persist across a power cycle |
@@ -241,7 +252,7 @@ Sourced from `all_defines.h`:
 ## 🩹 Troubleshooting Guidelines
 
 | Symptom | Likely Root Cause | Resolution |
-|---|---|---|
+| :--- | :--- | :--- |
 | `ESP Not Found` | No reply to `AT` command | Check TX/RX crossover (`P0.0` $\leftrightarrow$ RX, `P0.1` $\leftrightarrow$ TX), stable $3.3\text{ V}$ power rail, `CH_PD` HIGH, and $9600\text{ baud}$ setting |
 | `WiFi Error` | AP association failed ($> 20\text{ s}$) | Confirm the router is $2.4\text{ GHz}$ (ESP-01 does not support $5\text{ GHz}$), check SSID/password in `esp01.c`, and check signal strength |
 | `TCP Error` / `Send Error` | Socket connection or HTTP GET failed | Ensure internet connectivity on the Wi-Fi network (avoid captive portals) and add a bulk capacitor on the ESP-01 $3.3\text{ V}$ supply |
@@ -275,7 +286,7 @@ The composite below shows the live 16×2 LCD states on the ARM7 development boar
 #### 🗺️ Visual Validation Reference
 
 | Stage in Composite | LCD Display / System State |
-|---|---|
+| :--- | :--- |
 | **1. Boot Splash** | `PulseGuard / Starting...` — PLL clock lock & peripheral initialization |
 | **2. EEPROM Recall** | `H:50-120 S:92 / Upload:20s` — Active safe limits loaded from 25LC512 EEPROM |
 | **3. ESP-01 Handshake** | `ESP AT Test` — UART0 AT command communication verified |
@@ -294,20 +305,20 @@ Live **Field 1 (`Heart Rate`)** and **Field 2 (`SpO2`)** time-series charts logg
 
 ## ✅ Project Submission Checklist
 
-- [x] Project implemented and tested on LPC2148 ARM7 hardware with MAX30102, 25LC512 EEPROM, 16×2 LCD, 4×4 keypad, buzzer, and ESP-01.
-- [x] Repository includes all Embedded C source/header files and Keil µVision project files (`MajorProject.uvproj`, `MajorProject.sct`).
-- [x] System Architecture Block Diagram and Monitoring Workflow Flow Chart included in documentation.
-- [x] Step-by-step hardware execution photos and ThingSpeak cloud output charts documented.
-- [ ] Real Wi-Fi SSID/password and ThingSpeak Write API Key removed or replaced with placeholders before pushing to a public repository.
-- [ ] GitHub repository link submitted through the student portal and ready for hardware demonstration & viva.
+* [x] Project implemented and tested on LPC2148 ARM7 hardware with MAX30102, 25LC512 EEPROM, 16×2 LCD, 4×4 keypad, buzzer, and ESP-01.
+* [x] Repository includes all Embedded C source/header files and Keil µVision project files (`MajorProject.uvproj`, `MajorProject.sct`).
+* [x] System Architecture Block Diagram and Monitoring Workflow Flow Chart included in documentation.
+* [x] Step-by-step hardware execution photos and ThingSpeak cloud output charts documented.
+* [ ] Real Wi-Fi SSID/password and ThingSpeak Write API Key removed or replaced with placeholders before pushing to a public repository.
+* [ ] GitHub repository link submitted through the student portal and ready for hardware demonstration & viva.
 
 ---
 
 ## 👤 Author
 
-- **Student Name:** Shaik Peeran Babu
-- **Programme:** Embedded Systems — Vector India, Hyderabad
-- **Microcontroller Platform:** NXP LPC2148 (ARM7TDMI-S)
+* **Student Name:** Shaik Peeran Babu
+* **Programme:** Embedded Systems — Vector India, Hyderabad
+* **Microcontroller Platform:** NXP LPC2148 (ARM7TDMI-S)
 
 ---
 
