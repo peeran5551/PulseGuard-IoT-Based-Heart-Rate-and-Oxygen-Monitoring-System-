@@ -64,7 +64,7 @@
 ## 3. System Architecture & Block Diagram
 
 <div align="center">
-  <"C:\Users\Peeran\Downloads\blockdiagram">
+  "C:\Users\Peeran\Downloads\blockdiagram"
 </div>
 
 ### Architecture Breakdown
