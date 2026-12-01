@@ -111,7 +111,8 @@ MAJORPROJECT/
 
 ## 🧩 System Architecture (Block Diagram)
 
-> **[PASTE YOUR BLOCK DIAGRAM IMAGE HERE IN GITHUB EDIT MODE — select this line and press Ctrl+V]**
+> **[<img width="2200" height="1350" alt="blockdiagram" src="https://github.com/user-attachments/assets/bca3d17d-25e7-4e53-ba80-ce6555554f0f" />
+]**
 
 **Signal & Data Flow:**
 
