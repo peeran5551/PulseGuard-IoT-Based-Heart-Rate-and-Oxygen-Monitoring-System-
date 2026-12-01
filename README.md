@@ -62,7 +62,7 @@
 ## 3. System Architecture & Block Diagram
 
 <div align="center">
-  <img src="blockdiagram.jpeg" alt="PulseGuard System Block Diagram" width="820">
+  <img src=""C:\VECTOR_INDIA_CLASS\MAJORPROJECT\blockdiagram.jpeg"" alt="PulseGuard System Block Diagram" width="820">
 </div>
 
 ### Architecture Breakdown
