@@ -13,8 +13,6 @@
 ![IoT](https://img.shields.io/badge/cloud-ThingSpeak-2e8b57)
 ![Status](https://img.shields.io/badge/status-tested%20on%20hardware-brightgreen)
 
-<img src="hardware_setup.jpg" alt="PulseGuard running on the ARM7 development board" width="760">
-
 </div>
 
 ---
@@ -64,7 +62,7 @@
 ## 3. System Architecture & Block Diagram
 
 <div align="center">
-  <img src="blockdiagram.png" alt="PulseGuard System Block Diagram" width="820">
+  <img src="blockdiagram.jpeg" alt="PulseGuard System Block Diagram" width="820">
 </div>
 
 ### Architecture Breakdown
@@ -176,7 +174,7 @@ On startup, `load_settings()` reads and validates these 5 bytes. If the EEPROM i
 ## 6. Project Workflow
 
 <div align="center">
-  <img src="pulseguard_workflow.png" alt="PulseGuard Monitoring Workflow Flowchart" width="760">
+  <img src="flowchart.jpeg" alt="PulseGuard Monitoring Workflow Flowchart" width="760">
 </div>
 
 ### 6.1 Step-by-Step Execution Flow
@@ -214,14 +212,14 @@ Pressing the **EINT0 switch** queues a menu request, which opens immediately aft
 
 ### 7.1 Prerequisites
 
-* **Keil µVision (ARM MDK)** to compile `MajorProject.uvproj`
+* **Keil µVision (ARM MDK)** to compile `MAJORPROJECT/MajorProject.uvproj`
 * **Flash Magic** (or compatible LPC21xx ISP utility) + DB-9 / USB-UART converter
 * A **ThingSpeak** account with a channel configured for **Field 1** (`Heart Rate`) and **Field 2** (`SpO2`)
 * A $2.4\text{ GHz}$ **Wi-Fi network** (ESP-01 does not support $5\text{ GHz}$ bands)
 
 ### 7.2 Configure Wi-Fi & ThingSpeak Credentials
 
-Open `project/esp01.c` and update the network and API macros before building:
+Open `MAJORPROJECT/esp01.c` and update the network and API macros before building:
 
 ```c
 #define WIFI_SSID             "YOUR_WIFI_SSID"
@@ -243,7 +241,7 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 
 ### 7.4 Build & Flash
 
-1. Open `project/MajorProject.uvproj` in **Keil µVision**.
+1. Open `MAJORPROJECT/MajorProject.uvproj` in **Keil µVision**.
 2. Verify *Target Options* $\rightarrow$ *Xtal* is set to **`12.0 MHz`** and *Create HEX File* is enabled.
 3. Click **Project** $\rightarrow$ **Rebuild all target files** to generate `MajorProject.hex`.
 4. Place the LPC2148 board into **ISP mode** (hold ISP switch, press Reset), select `LPC2148` and `12 MHz` in **Flash Magic**, and flash `MajorProject.hex` over UART0.
@@ -266,7 +264,7 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ### 9.1 Step-by-Step Hardware Execution Output
 
 <div align="center">
-  <img src="pulseguard_stepwise_output.png" alt="Step-by-step LCD execution states from boot to abnormal alert and cloud upload" width="820">
+  <img src="stepwise_output.jpeg" alt="Step-by-step LCD execution states from boot to abnormal alert and cloud upload" width="820">
 </div>
 
 **Observed Step-by-Step Stages (shown above):**
@@ -281,7 +279,7 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ### 9.2 ThingSpeak Cloud Visualization
 
 <div align="center">
-  <img src="thingspeak_dashboard_output.png" alt="ThingSpeak Field 1 Heart Rate and Field 2 SpO2 Charts" width="620">
+  <img src="thingspeak_graph.jpeg" alt="ThingSpeak Field 1 Heart Rate and Field 2 SpO2 Charts" width="620">
 </div>
 
 * **Field 1 Chart (`Heart Rate`):** Plots continuous $\text{BPM}$ readings transmitted from the LPC2148 node over time.
@@ -327,31 +325,30 @@ Ensure the ESP-01 has a clean **$3.3\text{ V}$ supply** capable of handling $\si
 ```text
 MAJORPROJECT/
 ├── README.md
-├── .gitignore                        # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
-├── blockdiagram.png                  # System architecture block diagram
-├── pulseguard_workflow.png           # Monitoring workflow flowchart
-├── hardware_setup.jpg                # LPC2148 board & sensor wiring photo
-├── pulseguard_stepwise_output.png    # Combined step-by-step LCD output collage
-├── thingspeak_dashboard_output.png   # Combined Field 1 & Field 2 ThingSpeak graphs
-└── project/
-    ├── MajorProject.uvproj           # Keil µVision project file
-    ├── MajorProject.sct              # Linker scatter file
-    ├── Startup.s                     # ARM7 startup & PLL clock configuration
-    ├── main_pg.c                     # Boot sequence, super-loop, upload scheduler
-    ├── MAX.c                         # MAX30102 driver, HR / SpO2 calculation, buzzer alert
-    ├── menu_pg.c                     # EINT0 keypad configuration menu & display()
-    ├── esp01.c                       # ESP-01 AT-command driver & ThingSpeak HTTP upload
-    ├── uart0.c                       # UART0 initialization & RX interrupt buffer
-    ├── i2c.c                         # I2C0 master driver
-    ├── spi.c                         # SPI0 master driver
-    ├── spi_eeprom.c                  # 25LC512 EEPROM byte read/write driver
-    ├── lcd.c                         # 16x2 HD44780 8-bit LCD driver
-    ├── kpm.c                         # 4x4 matrix keypad scanner & ReadNum()
-    ├── Timer1.c                      # 1-second hardware timer tick
-    ├── interrupt_pg.c                # EINT0 interrupt setup & ISR
-    ├── delay.c                       # Blocking millisecond/microsecond delays
-    ├── project_pg.h                  # Shared globals, structs & function prototypes
-    └── all_defines.h                 # Pin definitions, EEPROM addresses & default limits
+├── .gitignore                # Ignores Keil build artifacts (*.o, *.crf, *.axf, *.hex)
+├── blockdiagram.jpg          # System architecture block diagram
+├── flowchart.jpg             # Monitoring workflow flowchart
+├── stepwise_output.jpg       # Combined step-by-step LCD output collage
+├── thingspeak_graph.jpg      # ThingSpeak Field 1 & Field 2 chart screenshot
+└── MAJORPROJECT/
+    ├── MajorProject.uvproj   # Keil µVision project file
+    ├── MajorProject.sct      # Linker scatter file
+    ├── Startup.s             # ARM7 startup & PLL clock configuration
+    ├── main_pg.c             # Boot sequence, super-loop, upload scheduler
+    ├── MAX.c                 # MAX30102 driver, HR / SpO2 calculation, buzzer alert
+    ├── menu_pg.c             # EINT0 keypad configuration menu & display()
+    ├── esp01.c               # ESP-01 AT-command driver & ThingSpeak HTTP upload
+    ├── uart0.c               # UART0 initialization & RX interrupt buffer
+    ├── i2c.c                 # I2C0 master driver
+    ├── spi.c                 # SPI0 master driver
+    ├── spi_eeprom.c          # 25LC512 EEPROM byte read/write driver
+    ├── lcd.c                 # 16x2 HD44780 8-bit LCD driver
+    ├── kpm.c                 # 4x4 matrix keypad scanner & ReadNum()
+    ├── Timer1.c              # 1-second hardware timer tick
+    ├── interrupt_pg.c        # EINT0 interrupt setup & ISR
+    ├── delay.c               # Blocking millisecond/microsecond delays
+    ├── project_pg.h          # Shared globals, structs & function prototypes
+    └── all_defines.h         # Pin definitions, EEPROM addresses & default limits
 ```
 
 ---
@@ -367,6 +364,6 @@ MAJORPROJECT/
 * **Project Guidance & Lab Hardware:** Vector India Embedded Systems Programme (*Advanced Development Board for ARM7*).
 * **Datasheets & Cloud Platform:** Analog Devices / Maxim Integrated (MAX30102), Microchip (25LC512), Espressif (ESP8266 / ESP-01), NXP (LPC2148), and MathWorks (ThingSpeak).
 
-**Author:** `<Your Name>` — `<Your Email / GitHub Profile Link>`
+**Author:** Shaik Peeran Babu
 
 **License:** MIT License (add a `LICENSE` file before publishing)
